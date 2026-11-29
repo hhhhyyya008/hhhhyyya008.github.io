@@ -1,0 +1,10 @@
+# config/_default/params.toml
+
+# 首页布局设置
+[homepage]
+  layout = "profile"        # 保持默认的个人资料布局
+  showRecent = true         # 开启显示最近文章
+  showRecentItems = 5       # 首页显示的文章数量
+
+# 告诉主题文章在哪个目录
+mainSections = ["posts"]    # 注意：这个参数是顶级设置，不在 [params] 块内

@@ -1,0 +1,11 @@
+# config/_default/hugo.toml
+baseURL = "https://hhhhhyyyya008.github.io/"
+theme = "blowfish-3.11.0"
+title = 'hhhhhyyyya008 Site'
+
+locale = "zh-cn"
+defaultContentLanguage = "zh-cn"
+hasCJKLanguage = true
+
+[pagination]
+  pagerSize = 10
