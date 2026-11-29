@@ -1,8 +1,0 @@
-# config/_default/languages.zh-cn.toml
-title = "hhhhhyyyya008 Site"
-
-[params.author]
-  name = "hhhhhyyyya008"
-  
-  headline = "一个很棒的网站"
-  bio = "这里是一些关于我的介绍"
