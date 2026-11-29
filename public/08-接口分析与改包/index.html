@@ -1,0 +1,1044 @@
+<!doctype html>
+<html
+  lang="en-us"
+  dir="ltr"
+  class="scroll-smooth"
+  data-default-appearance="light"
+  data-auto-appearance="true"><head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  <meta charset="utf-8">
+  
+    <meta http-equiv="content-language" content="en-us">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="theme-color">
+
+  
+  
+    
+    <title> &middot; hhhhhyyyya008 Site</title>
+    <meta name="title" content=" &middot; hhhhhyyyya008 Site">
+  
+
+  
+  
+  
+  
+  
+    
+  
+    
+  
+    
+  
+  
+  
+  
+  
+  <link rel="canonical" href="http://localhost:1313/08-%E6%8E%A5%E5%8F%A3%E5%88%86%E6%9E%90%E4%B8%8E%E6%94%B9%E5%8C%85/">
+  
+  
+  
+
+  
+  
+  
+
+  
+  <meta property="og:url" content="http://localhost:1313/08-%E6%8E%A5%E5%8F%A3%E5%88%86%E6%9E%90%E4%B8%8E%E6%94%B9%E5%8C%85/">
+	<meta property="og:site_name" content="hhhhhyyyya008 Site">
+	<meta property="og:title" content="hhhhhyyyya008 Site">
+	<meta property="og:description" content="第8章 接口分析与改包 # 本章导读：抓到流量只是第一步，真正值钱的是&#34;读懂它、复现它、改它&#34;。本章从&#34;怎么快速定位到那条接口&#34;开始，讲到签名参数的识别、mitmweb 的改包与重放、curl/Python 复现，最后给一个 mitmproxy 插件模板，让你把重复劳动自动化。
+8.1 定位接口：三步法 # mitmweb 里点 🗑 清空列表； 在模拟器里只做一个动作（点一次登录、进一次课程页）； 回来看新增的那几行——就是这次动作发出的请求。 配合过滤语法（写在 Filter 框里，支持 &amp; 与 |）：
+写法 含义 ~u api.example.com URL 中含该字符串 ~d example\.com 域名匹配（正则） ~m POST 只要 POST ~hs 401 响应状态码 401 ~b keyword 请求体或响应体含 keyword !~u \.png 排除图片 ~u api &amp; ~m POST 组合条件 技巧：先 ~m POST 过滤掉一堆 GET 静态资源，再按业务域名收窄，通常 3 次以内就能锁定。">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+
+  
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="hhhhhyyyya008 Site">
+	<meta name="twitter:description" content="第8章 接口分析与改包 # 本章导读：抓到流量只是第一步，真正值钱的是&#34;读懂它、复现它、改它&#34;。本章从&#34;怎么快速定位到那条接口&#34;开始，讲到签名参数的识别、mitmweb 的改包与重放、curl/Python 复现，最后给一个 mitmproxy 插件模板，让你把重复劳动自动化。
+8.1 定位接口：三步法 # mitmweb 里点 🗑 清空列表； 在模拟器里只做一个动作（点一次登录、进一次课程页）； 回来看新增的那几行——就是这次动作发出的请求。 配合过滤语法（写在 Filter 框里，支持 &amp; 与 |）：
+写法 含义 ~u api.example.com URL 中含该字符串 ~d example\.com 域名匹配（正则） ~m POST 只要 POST ~hs 401 响应状态码 401 ~b keyword 请求体或响应体含 keyword !~u \.png 排除图片 ~u api &amp; ~m POST 组合条件 技巧：先 ~m POST 过滤掉一堆 GET 静态资源，再按业务域名收窄，通常 3 次以内就能锁定。">
+
+  
+  
+  
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+  
+    
+  
+
+  
+  
+  
+  
+  
+  
+
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+    
+  
+  
+  <link
+    type="text/css"
+    rel="stylesheet"
+    href="/css/main.bundle.min.3cfeee3169f2803b9eb0bef40191d7f198ef2cd52721d085a8ed2c633c8c51e77c173c802de5176afe89f38cf650bf8438a796e98c315a546af182775313cdcf.css"
+    integrity="sha512-PP7uMWnygDuesL70AZHX8ZjvLNUnIdCFqO0sYzyMUed8FzyALeUXav6J84z2UL&#43;EOKeW6YwxWlRq8YJ3UxPNzw==">
+
+  
+  
+  <script
+    type="text/javascript"
+    src="/js/appearance.min.764f412f07ea715415e9123a5eb5f355429502d0b760146b9bcab854bc50829dee14488594acd935dfcdc6a0fe7e6d14d7bee914ebb9272b251aa238cb52c4dd.js"
+    integrity="sha512-dk9BLwfqcVQV6RI6XrXzVUKVAtC3YBRrm8q4VLxQgp3uFEiFlKzZNd/NxqD&#43;fm0U177pFOu5JyslGqI4y1LE3Q=="></script>
+  
+
+
+  
+  
+  
+  
+  
+  
+    
+    <script defer src="/lib/zoom/zoom.min.umd.a329835371a52b0bf6a58a0e657b1fe894b61fabada3736fb7780a7eaf202368322355c3d7968a6be777479547ec312f74e360a18754a20033bec26c7b5d940b.js" integrity="sha512-oymDU3GlKwv2pYoOZXsf6JS2H6uto3Nvt3gKfq8gI2gyI1XD15aKa&#43;d3R5VH7DEvdONgoYdUogAzvsJse12UCw=="></script>
+    
+    <script defer src="/js/medium-zoom.67b71ecf7eecce38673a92244d1ffd93edb5f1aeedd12e725d0f67fe901828fa3562f6a6d64ad290b36b7d7034b8ea16e63486d75d957bcf6a2732923e5d46e6.js" integrity="sha512-Z7cez37szjhnOpIkTR/9k&#43;218a7t0S5yXQ9n/pAYKPo1Yvam1krSkLNrfXA0uOoW5jSG112Ve89qJzKSPl1G5g=="></script>
+  
+  
+  
+  
+
+  
+  
+  
+    
+  
+  
+    
+    
+    
+  
+  
+  
+  
+  
+  
+  
+  
+    
+    <script
+      defer
+      type="text/javascript"
+      id="script-bundle"
+      src="/js/main.bundle.min.be4a11c293f9b8ab20ab872f73c6b0c584fcba4a0df2c8ef7f414a5805c0ddab955ac23bec4a6d92a06087498d445cb2bf26a6602a27981980efe2bda70104a4.js"
+      integrity="sha512-vkoRwpP5uKsgq4cvc8awxYT8ukoN8sjvf0FKWAXA3auVWsI77EptkqBgh0mNRFyyvyamYConmBmA7&#43;K9pwEEpA=="
+      data-copy="Copy"
+      data-copied="Copied"></script>
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+  
+
+  
+  <script type="application/ld+json">
+  [{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "articleSection": "hhhhhyyyya008 Site",
+    "name": "",
+    "headline": "",
+    
+    "inLanguage": "en-us",
+    "url" : "http://localhost:1313/08-%E6%8E%A5%E5%8F%A3%E5%88%86%E6%9E%90%E4%B8%8E%E6%94%B9%E5%8C%85/",
+    "author" : {
+      "@type": "Person",
+      "name": ""
+    },
+    
+    
+    
+    
+    
+    
+    
+    
+    "mainEntityOfPage": "http://localhost:1313/08-%E6%8E%A5%E5%8F%A3%E5%88%86%E6%9E%90%E4%B8%8E%E6%94%B9%E5%8C%85/",
+    "wordCount":  485 
+  }]
+  </script>
+
+
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  <body class="flex flex-col h-screen m-auto leading-7 max-w-7xl px-6 sm:px-14 md:px-24 lg:px-32 text-lg bg-neutral text-neutral-900 dark:bg-neutral-800 dark:text-neutral bf-scrollbar">
+    <div id="the-top" class="absolute flex self-center">
+      <a
+        class="px-3 py-1 text-sm -translate-y-8 rounded-b-lg bg-primary-200 focus:translate-y-0 dark:bg-neutral-600"
+        href="#main-content">
+        <span class="font-bold text-primary-600 pe-2 dark:text-primary-400">&darr;</span>
+        Skip to main content
+      </a>
+    </div>
+    <header>
+      
+      
+        <div class="main-menu flex items-center w-full gap-2 p-1 pl-0">
+  
+  
+    <a href="/" class="text-base font-medium truncate min-w-0 shrink">
+      hhhhhyyyya008 Site
+    </a>
+  
+  <div class="flex items-center ms-auto">
+    <div class="hidden md:flex">
+      <nav aria-label="Main menu" class="flex items-center gap-x-5 h-12">
+  
+
+  
+
+  
+
+  
+    <div class="flex items-center">
+      <button
+        id="appearance-switcher"
+        aria-label="Switch to dark appearance"
+        type="button"
+        class="text-sm bf-icon-color-hover"
+        title="Switch to dark appearance">
+        <div class="flex items-center justify-center dark:hidden">
+          <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M32 256c0-123.8 100.3-224 223.8-224c11.36 0 29.7 1.668 40.9 3.746c9.616 1.777 11.75 14.63 3.279 19.44C245 86.5 211.2 144.6 211.2 207.8c0 109.7 99.71 193 208.3 172.3c9.561-1.805 16.28 9.324 10.11 16.95C387.9 448.6 324.8 480 255.8 480C132.1 480 32 379.6 32 256z"/></svg>
+</span>
+        </div>
+        <div class="items-center justify-center hidden dark:flex">
+          <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 159.1c-53.02 0-95.1 42.98-95.1 95.1S202.1 351.1 256 351.1s95.1-42.98 95.1-95.1S309 159.1 256 159.1zM509.3 347L446.1 255.1l63.15-91.01c6.332-9.125 1.104-21.74-9.826-23.72l-109-19.7l-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256 65.89L164.1 2.736c-9.125-6.332-21.74-1.107-23.72 9.824L121.6 121.6L12.56 141.3C1.633 143.2-3.596 155.9 2.736 164.1L65.89 256l-63.15 91.01c-6.332 9.125-1.105 21.74 9.824 23.72l109 19.7l19.7 109c1.975 10.93 14.59 16.16 23.72 9.824L256 446.1l91.01 63.15c9.127 6.334 21.75 1.107 23.72-9.822l19.7-109l109-19.7C510.4 368.8 515.6 356.1 509.3 347zM256 383.1c-70.69 0-127.1-57.31-127.1-127.1c0-70.69 57.31-127.1 127.1-127.1s127.1 57.3 127.1 127.1C383.1 326.7 326.7 383.1 256 383.1z"/></svg>
+</span>
+        </div>
+      </button>
+    </div>
+  
+
+  
+    <button
+      id="search-button"
+      aria-label="Search (/ or ⌘K)"
+      class="flex items-center gap-2 rounded-lg border bf-border-color bf-border-color-hover bg-neutral-100/50 px-2 py-1 text-sm text-neutral-500 transition-colors hover:text-primary-600 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:text-primary-400"
+      title="Search (/ or ⌘K)">
+      <span class="relative block icon"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="search" class="svg-inline--fa fa-search fa-w-16" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg>
+</span>
+      <kbd
+        id="search-shortcut-hint"
+        class="pointer-events-none font-sans text-xs text-neutral-500 dark:text-neutral-400"
+        aria-hidden="true">
+        ⌘K
+      </kbd>
+    </button>
+  
+</nav>
+
+
+
+    </div>
+    <div class="flex md:hidden">
+      
+<div class="mobile-header-row relative flex items-center h-14 gap-4">
+  
+
+  
+    <button
+      id="appearance-switcher-mobile"
+      type="button"
+      aria-label="Switch to dark appearance"
+      title="Switch to dark appearance"
+      class="flex items-center justify-center text-neutral-900 hover:text-primary-600 dark:text-neutral-200 dark:hover:text-primary-400">
+      <div class="dark:hidden">
+        <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M32 256c0-123.8 100.3-224 223.8-224c11.36 0 29.7 1.668 40.9 3.746c9.616 1.777 11.75 14.63 3.279 19.44C245 86.5 211.2 144.6 211.2 207.8c0 109.7 99.71 193 208.3 172.3c9.561-1.805 16.28 9.324 10.11 16.95C387.9 448.6 324.8 480 255.8 480C132.1 480 32 379.6 32 256z"/></svg>
+</span>
+      </div>
+      <div class="hidden dark:block">
+        <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 159.1c-53.02 0-95.1 42.98-95.1 95.1S202.1 351.1 256 351.1s95.1-42.98 95.1-95.1S309 159.1 256 159.1zM509.3 347L446.1 255.1l63.15-91.01c6.332-9.125 1.104-21.74-9.826-23.72l-109-19.7l-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256 65.89L164.1 2.736c-9.125-6.332-21.74-1.107-23.72 9.824L121.6 121.6L12.56 141.3C1.633 143.2-3.596 155.9 2.736 164.1L65.89 256l-63.15 91.01c-6.332 9.125-1.105 21.74 9.824 23.72l109 19.7l19.7 109c1.975 10.93 14.59 16.16 23.72 9.824L256 446.1l91.01 63.15c9.127 6.334 21.75 1.107 23.72-9.822l19.7-109l109-19.7C510.4 368.8 515.6 356.1 509.3 347zM256 383.1c-70.69 0-127.1-57.31-127.1-127.1c0-70.69 57.31-127.1 127.1-127.1s127.1 57.3 127.1 127.1C383.1 326.7 326.7 383.1 256 383.1z"/></svg>
+</span>
+      </div>
+    </button>
+  
+
+  
+    <button
+      id="search-button-mobile"
+      aria-label="Search (/ or ⌘K)"
+      class="flex items-center justify-center bf-icon-color-hover"
+      title="Search (/ or ⌘K)">
+      <span class="relative block icon"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="search" class="svg-inline--fa fa-search fa-w-16" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg>
+</span>
+    </button>
+  
+
+  
+</div>
+
+
+
+
+
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+      
+    </header>
+    <div class="relative flex flex-col grow">
+      <main id="main-content" class="grow">
+        
+  
+  
+  
+  
+  <article>
+    
+    
+
+    
+    <header id="single_header" class="mt-5 max-w-prose">
+      
+      <h1 class="mt-0 text-4xl font-extrabold text-neutral-900 dark:text-neutral">
+        
+      </h1>
+      <div class="mt-1 mb-6 text-base text-neutral-500 dark:text-neutral-400 print:hidden">
+        
+
+
+
+
+
+  
+  
+
+
+
+  
+
+  
+  
+  
+    
+  
+
+  
+
+  
+    
+  
+
+  
+
+  
+    
+  
+
+  
+    
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+  <div class="flex flex-row flex-wrap items-center">
+    
+    
+      <time datetime="0001-01-01T00:00:00&#43;00:00">January 1, 1</time><span class="px-2 text-primary-500">&middot;</span><span>485 words</span><span class="px-2 text-primary-500">&middot;</span><span title="Reading time">3 mins</span>
+    
+
+    
+    
+  </div>
+
+  
+
+  
+  
+
+
+      </div>
+      
+        
+  
+  
+  
+  
+  
+  
+
+  
+
+  
+    
+      
+      
+<div class="flex author">
+  
+  <div class="place-self-center">
+    
+    
+    <div class="text-2xl sm:text-lg">
+</div>
+  </div>
+</div>
+
+    
+  
+
+  
+    <div class="mb-5"></div>
+  
+
+      
+    </header>
+
+    
+    <section class="flex flex-col max-w-full mt-0 prose dark:prose-invert lg:flex-row">
+      
+      
+      
+      
+      
+
+
+      <div class="min-w-0 min-h-0 max-w-fit">
+        
+
+        <div class="article-content max-w-prose mb-20">
+          
+<h1 class="relative group">第8章 接口分析与改包
+    <div id="第8章-接口分析与改包" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e7%ac%ac8%e7%ab%a0-%e6%8e%a5%e5%8f%a3%e5%88%86%e6%9e%90%e4%b8%8e%e6%94%b9%e5%8c%85" aria-label="Anchor">#</a>
+    </span>
+    
+</h1>
+<p><strong>本章导读</strong>：抓到流量只是第一步，真正值钱的是&quot;读懂它、复现它、改它&quot;。本章从&quot;怎么快速定位到那条接口&quot;开始，讲到签名参数的识别、mitmweb 的改包与重放、curl/Python 复现，最后给一个 mitmproxy 插件模板，让你把重复劳动自动化。</p>
+<hr>
+
+<h2 class="relative group">8.1 定位接口：三步法
+    <div id="81-定位接口三步法" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#81-%e5%ae%9a%e4%bd%8d%e6%8e%a5%e5%8f%a3%e4%b8%89%e6%ad%a5%e6%b3%95" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<ol>
+<li>mitmweb 里点 🗑 <strong>清空列表</strong>；</li>
+<li>在模拟器里<strong>只做一个动作</strong>（点一次登录、进一次课程页）；</li>
+<li>回来看新增的那几行——就是这次动作发出的请求。</li>
+</ol>
+<p>配合过滤语法（写在 Filter 框里，支持 <code>&amp;</code> 与 <code>|</code>）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>写法</th>
+					<th>含义</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>~u api.example.com</code></td>
+					<td>URL 中含该字符串</td>
+			</tr>
+			<tr>
+					<td><code>~d example\.com</code></td>
+					<td>域名匹配（正则）</td>
+			</tr>
+			<tr>
+					<td><code>~m POST</code></td>
+					<td>只要 POST</td>
+			</tr>
+			<tr>
+					<td><code>~hs 401</code></td>
+					<td>响应状态码 401</td>
+			</tr>
+			<tr>
+					<td><code>~b keyword</code></td>
+					<td>请求体或响应体含 keyword</td>
+			</tr>
+			<tr>
+					<td><code>!~u \.png</code></td>
+					<td>排除图片</td>
+			</tr>
+			<tr>
+					<td><code>~u api &amp; ~m POST</code></td>
+					<td>组合条件</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>技巧</strong>：先 <code>~m POST</code> 过滤掉一堆 GET 静态资源，再按业务域名收窄，通常 3 次以内就能锁定。</p>
+
+<h2 class="relative group">8.2 读懂一条请求
+    <div id="82-读懂一条请求" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#82-%e8%af%bb%e6%87%82%e4%b8%80%e6%9d%a1%e8%af%b7%e6%b1%82" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<table>
+	<thead>
+			<tr>
+					<th>部分</th>
+					<th>看什么</th>
+					<th>常见陷阱</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>方法 + URL</td>
+					<td>路径里的版本号、资源 ID</td>
+					<td>路径参数也可能是签名的输入</td>
+			</tr>
+			<tr>
+					<td>请求头</td>
+					<td><code>Authorization</code>、<code>Cookie</code>、自定义 <code>X-*</code></td>
+					<td>少一个头就 401/403</td>
+			</tr>
+			<tr>
+					<td>请求体</td>
+					<td>表单 / JSON / multipart</td>
+					<td>字段顺序有时也参与签名</td>
+			</tr>
+			<tr>
+					<td>响应码</td>
+					<td>200 不代表业务成功</td>
+					<td>业务码常在 body 里（<code>code</code>/<code>errno</code>）</td>
+			</tr>
+			<tr>
+					<td>响应体</td>
+					<td>数据结构、分页、token</td>
+					<td>分页参数在下一页里</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>看业务码</strong>：很多接口 HTTP 200 + <code>{&quot;code&quot;:&quot;10001&quot;,&quot;msg&quot;:&quot;未登录&quot;}</code>，只盯状态码会误判。</p>
+
+<h2 class="relative group">8.3 签名与加密参数
+    <div id="83-签名与加密参数" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#83-%e7%ad%be%e5%90%8d%e4%b8%8e%e5%8a%a0%e5%af%86%e5%8f%82%e6%95%b0" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>先看&quot;长得像什么&quot;，再决定要不要逆：</p>
+<table>
+	<thead>
+			<tr>
+					<th>特征</th>
+					<th>可能是</th>
+					<th>判断方法</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>32 位十六进制</td>
+					<td>MD5</td>
+					<td>同参数重复请求，值是否变化</td>
+			</tr>
+			<tr>
+					<td>40 位十六进制</td>
+					<td>SHA1</td>
+					<td>同上</td>
+			</tr>
+			<tr>
+					<td>64 位十六进制</td>
+					<td>SHA256</td>
+					<td>同上</td>
+			</tr>
+			<tr>
+					<td>20~30 位混合串</td>
+					<td>Base64 的随机数/nonce</td>
+					<td>每次请求都不同</td>
+			</tr>
+			<tr>
+					<td>很长（300+ 字符）的 Base64</td>
+					<td>RSA 加密块</td>
+					<td>长度固定，与明文长度无关</td>
+			</tr>
+			<tr>
+					<td>整段 body 是 Base64</td>
+					<td>整体加密（AES + Base64）</td>
+					<td>解码后仍是乱码</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>最有效的判断方法：连续抓两次同样的操作，对比参数。</strong></p>
+<ul>
+<li>所有字段都一样 → 没有动态签名，可直接重放；</li>
+<li>只有 <code>timestamp</code>/<code>nonce</code>/<code>sign</code> 变 → 签名 = f(参数 + 时间 + 随机数 + 密钥)；</li>
+<li>连 <code>deviceId</code> 都变 → 还绑了设备指纹。</li>
+</ul>
+<p>常见的三种构造：</p>
+<div class="highlight-wrapper"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>sign = md5(排序后的参数串 + &#34;&amp;key=硬编码盐&#34;)
+</span></span><span style="display:flex;"><span>sign = HMAC-SHA256(secret, method + path + timestamp + nonce)
+</span></span><span style="display:flex;"><span>body = base64( AES-CBC(明文, key=会话密钥) )</span></span></code></pre></div></div>
+
+<h2 class="relative group">8.4 重放与改包（mitmweb）
+    <div id="84-重放与改包mitmweb" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#84-%e9%87%8d%e6%94%be%e4%b8%8e%e6%94%b9%e5%8c%85mitmweb" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<table>
+	<thead>
+			<tr>
+					<th>操作</th>
+					<th>入口</th>
+					<th>用途</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>改包</td>
+					<td>顶部 <strong>Intercept</strong> 开关 + 过滤条件</td>
+					<td>请求/响应挂起，改完 Resume</td>
+			</tr>
+			<tr>
+					<td>重放</td>
+					<td>右键 → <strong>Replay</strong></td>
+					<td>原样重发，测幂等/重放攻击</td>
+			</tr>
+			<tr>
+					<td>改后重放</td>
+					<td>右键 → <strong>Edit &amp; Replay</strong></td>
+					<td>改参数再发，最快的验证方式</td>
+			</tr>
+			<tr>
+					<td>复制</td>
+					<td>右键 → <strong>Copy → as curl</strong></td>
+					<td>拿去写脚本</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>重放经常失败的四个原因：</strong></p>
+<ol>
+<li><strong>一次性 nonce</strong>：服务端记录过就拒绝，第二次必失败；</li>
+<li><strong>时间窗</strong>：<code>timestamp</code> 与服务端差超过 N 分钟即失效；</li>
+<li><strong>设备指纹</strong>：<code>cook</code>/<code>X-Device</code> 这类头与登录态绑定；</li>
+<li><strong>token 过期</strong>：改包后 token 已刷新，需要重新抓。</li>
+</ol>
+<blockquote><p>排查顺序：先用&quot;原样重放&quot;确认请求本身还能不能用；能通再改参数。<strong>不要一上来就改包</strong>，否则分不清是签名问题还是改错了。</p>
+</blockquote>
+<h2 class="relative group">8.5 用 curl / Python 复现
+    <div id="85-用-curl--python-复现" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#85-%e7%94%a8-curl--python-%e5%a4%8d%e7%8e%b0" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<div class="highlight-wrapper"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>curl <span style="color:#e6db74">&#39;https://api.example.com/v1/login&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  -H <span style="color:#e6db74">&#39;content-type: application/x-www-form-urlencoded&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  -H <span style="color:#e6db74">&#39;ua-limi: livevideo-student&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  -H <span style="color:#e6db74">&#39;cookie: &lt;从抓包复制&gt;&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  --data-raw <span style="color:#e6db74">&#39;username=13800000000&amp;password=&lt;32位md5&gt;&amp;usertype=student&#39;</span></span></span></code></pre></div></div>
+<div class="highlight-wrapper"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> requests
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>s <span style="color:#f92672">=</span> requests<span style="color:#f92672">.</span>Session()
+</span></span><span style="display:flex;"><span>s<span style="color:#f92672">.</span>headers<span style="color:#f92672">.</span>update({
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;content-type&#34;</span>: <span style="color:#e6db74">&#34;application/x-www-form-urlencoded&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;user-agent&#34;</span>: <span style="color:#e6db74">&#34;2.0.0&#34;</span>,
+</span></span><span style="display:flex;"><span>})
+</span></span><span style="display:flex;"><span>r <span style="color:#f92672">=</span> s<span style="color:#f92672">.</span>post(<span style="color:#e6db74">&#34;https://api.example.com/v1/login&#34;</span>,
+</span></span><span style="display:flex;"><span>           data<span style="color:#f92672">=</span>{<span style="color:#e6db74">&#34;username&#34;</span>: <span style="color:#e6db74">&#34;13800000000&#34;</span>, <span style="color:#e6db74">&#34;password&#34;</span>: <span style="color:#e6db74">&#34;…&#34;</span>})
+</span></span><span style="display:flex;"><span>print(r<span style="color:#f92672">.</span>status_code, r<span style="color:#f92672">.</span>text[:<span style="color:#ae81ff">300</span>])
+</span></span><span style="display:flex;"><span>print(s<span style="color:#f92672">.</span>cookies<span style="color:#f92672">.</span>get_dict())      <span style="color:#75715e"># 登录后拿到的会话</span></span></span></code></pre></div></div>
+<p><strong>要点</strong>：curl 能通、Python 不通，通常是 header 大小写、默认 <code>Accept-Encoding</code> 或 Cookie 处理差异。</p>
+
+<h2 class="relative group">8.6 自动化：mitmproxy 插件模板
+    <div id="86-自动化mitmproxy-插件模板" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#86-%e8%87%aa%e5%8a%a8%e5%8c%96mitmproxy-%e6%8f%92%e4%bb%b6%e6%a8%a1%e6%9d%bf" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>只记录某域名（<code>save_api.py</code>）：</p>
+<div class="highlight-wrapper"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> mitmproxy <span style="color:#f92672">import</span> http
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">request</span>(flow: http<span style="color:#f92672">.</span>HTTPFlow) <span style="color:#f92672">-&gt;</span> <span style="color:#66d9ef">None</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> <span style="color:#e6db74">&#34;api.example.com&#34;</span> <span style="color:#f92672">not</span> <span style="color:#f92672">in</span> flow<span style="color:#f92672">.</span>request<span style="color:#f92672">.</span>pretty_host:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span>
+</span></span><span style="display:flex;"><span>    print(flow<span style="color:#f92672">.</span>request<span style="color:#f92672">.</span>method, flow<span style="color:#f92672">.</span>request<span style="color:#f92672">.</span>url)</span></span></code></pre></div></div>
+<p>改响应做 mock（把配置接口替换成本地数据）：</p>
+<div class="highlight-wrapper"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> json
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> mitmproxy <span style="color:#f92672">import</span> http
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">response</span>(flow: http<span style="color:#f92672">.</span>HTTPFlow) <span style="color:#f92672">-&gt;</span> <span style="color:#66d9ef">None</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> flow<span style="color:#f92672">.</span>request<span style="color:#f92672">.</span>path<span style="color:#f92672">.</span>startswith(<span style="color:#e6db74">&#34;/v1/config&#34;</span>):
+</span></span><span style="display:flex;"><span>        flow<span style="color:#f92672">.</span>response <span style="color:#f92672">=</span> http<span style="color:#f92672">.</span>Response<span style="color:#f92672">.</span>make(
+</span></span><span style="display:flex;"><span>            <span style="color:#ae81ff">200</span>,
+</span></span><span style="display:flex;"><span>            json<span style="color:#f92672">.</span>dumps({<span style="color:#e6db74">&#34;code&#34;</span>: <span style="color:#e6db74">&#34;0&#34;</span>, <span style="color:#e6db74">&#34;data&#34;</span>: {<span style="color:#e6db74">&#34;free&#34;</span>: <span style="color:#66d9ef">True</span>}})<span style="color:#f92672">.</span>encode(),
+</span></span><span style="display:flex;"><span>            {<span style="color:#e6db74">&#34;Content-Type&#34;</span>: <span style="color:#e6db74">&#34;application/json&#34;</span>},
+</span></span><span style="display:flex;"><span>        )</span></span></code></pre></div></div>
+<p>运行：</p>
+<div class="highlight-wrapper"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-powershell" data-lang="powershell"><span style="display:flex;"><span>&amp; <span style="color:#e6db74">&#34;</span>$env:APPDATA<span style="color:#e6db74">\Python\Python312\Scripts\mitmweb.exe&#34;</span> `
+</span></span><span style="display:flex;"><span>    --set confdir=mitm --listen-port <span style="color:#ae81ff">8080</span> --web-port <span style="color:#ae81ff">8081</span> `
+</span></span><span style="display:flex;"><span>    --set web_password=ldcap -s .\save_api.py</span></span></code></pre></div></div>
+<p><strong>注意</strong>：插件里不要写 <code>time.sleep</code>，会阻塞整个代理；耗时逻辑放线程里。</p>
+
+<h2 class="relative group">8.7 越权 / 逻辑漏洞测试（仅限自有或授权目标）
+    <div id="87-越权--逻辑漏洞测试仅限自有或授权目标" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#87-%e8%b6%8a%e6%9d%83--%e9%80%bb%e8%be%91%e6%bc%8f%e6%b4%9e%e6%b5%8b%e8%af%95%e4%bb%85%e9%99%90%e8%87%aa%e6%9c%89%e6%88%96%e6%8e%88%e6%9d%83%e7%9b%ae%e6%a0%87" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>最小步骤：</p>
+<ol>
+<li>用 A 账号登录，抓到&quot;查看订单&quot;的请求，记下 <code>orderId</code>；</li>
+<li>换成 B 账号的登录态，把 <code>orderId</code> 改成 A 的；</li>
+<li>观察是否返回 A 的数据（水平越权）；把 <code>userId</code> 改成管理员 ID（垂直越权）；</li>
+<li>记录请求、响应、时间、账号，形成可复现的证据链。</li>
+</ol>
+<p><strong>只在书面授权的测试环境里做</strong>，生产环境必须先拿到范围与时间窗（详见第 11 章）。</p>
+
+<h2 class="relative group">8.8 保存与分享
+    <div id="88-保存与分享" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#88-%e4%bf%9d%e5%ad%98%e4%b8%8e%e5%88%86%e4%ba%ab" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<table>
+	<thead>
+			<tr>
+					<th>目的</th>
+					<th>做法</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>留档回看</td>
+					<td>启动时 <code>-w logs\flows-xxx.mitm</code>，之后用 <code>mitmweb -r</code> 打开</td>
+			</tr>
+			<tr>
+					<td>单条给同事</td>
+					<td>右键 → Copy → as curl</td>
+			</tr>
+			<tr>
+					<td>整段分析</td>
+					<td>Export flows</td>
+			</tr>
+			<tr>
+					<td>对外分享</td>
+					<td><strong>先脱敏</strong>：替换 token、手机号、密码、Cookie</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>脱敏底线</strong>：<code>.mitm</code> 文件里是完整明文，包含登录态，等价于账号密码。<strong>不要直接发群、传网盘。</strong></p>
+<hr>
+
+<h2 class="relative group">本章小结
+    <div id="本章小结" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e6%9c%ac%e7%ab%a0%e5%b0%8f%e7%bb%93" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<ul>
+<li>定位接口靠&quot;清空 + 单一动作 + 过滤&quot;，不要在一堆请求里翻。</li>
+<li>判断签名先做<strong>重复请求对比</strong>：变的是哪些字段，签名就是哪些字段的函数。</li>
+<li>重放失败先分清是 nonce、时间窗、设备指纹还是 token 过期，<strong>别急着怀疑工具</strong>。</li>
+<li>curl 负责&quot;确认能复现&quot;，Python 负责&quot;能批量&quot;，mitmproxy 插件负责&quot;自动化&quot;。</li>
+<li>流量文件是明文凭据，<strong>分享前必须脱敏</strong>。</li>
+</ul>
+<hr>
+
+<h2 class="relative group">自测题
+    <div id="自测题" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e8%87%aa%e6%b5%8b%e9%a2%98" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p><strong>1. 同一登录操作抓两次，只有 <code>timestamp</code> 和 <code>sign</code> 变了，其余完全一致。你的下一步是什么？</strong></p>
+<!-- raw HTML omitted -->
+<p>说明签名 = f(参数, 时间戳, 密钥)，不含随机设备因子。先用&quot;原样重放&quot;确认请求有效，再尝试改参数：
+把 <code>timestamp</code> 更新为当前时间、按推测的拼接规则重算 <code>sign</code>。若 <code>sign</code> 是 MD5 且密钥硬编码在 App 里，
+可用 Frida hook 签名函数直接拿结果，比猜拼接规则更快。</p>
+<!-- raw HTML omitted -->
+<p><strong>2. 用 curl 复现返回 200 但 <code>code=10001</code>，而 App 里是正常数据。列出三个可能原因。</strong></p>
+<!-- raw HTML omitted -->
+<p>① 缺少关键请求头（<code>cook</code>/<code>version</code>/<code>ua-limi</code> 之类的设备或版本头）；② Cookie/登录态没带全，或 token 已过期；
+③ 服务端校验了签名/时间戳，curl 里用的是旧值；④ 请求体字段顺序或编码不同（表单 vs JSON）。
+先逐项对比抓包里的原始请求，再逐个补齐。</p>
+<!-- raw HTML omitted -->
+<p><strong>3. mitmproxy 插件里为什么不能写 <code>time.sleep(10)</code>？应该怎么写？</strong></p>
+<!-- raw HTML omitted -->
+<p>mitmproxy 的 addon 跑在代理主循环里，阻塞会卡住所有连接的转发，表现为&quot;整个代理卡死&quot;。
+需要延迟/耗时操作时，用 <code>threading.Thread</code> 起独立线程，或把结果放到队列由其他线程处理，
+绝不能在 <code>request</code>/<code>response</code> 钩子里同步等待。</p>
+<!-- raw HTML omitted -->
+
+          
+          
+          
+        </div>
+        
+        
+
+        
+
+        
+
+      </div>
+    </section>
+
+    
+    <footer class="pt-8 max-w-prose print:hidden">
+      
+  
+
+
+      
+
+    </footer>
+  </article>
+
+        
+
+
+  
+
+
+
+
+
+
+
+
+
+
+<div
+  id="scroll-to-top"
+  class="fixed bottom-6 end-6 z-50 transform translate-y-4 opacity-0 duration-200">
+  <a
+    href="#the-top"
+    class="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-neutral/50 text-xl text-neutral-700 hover:text-primary-600 dark:bg-neutral-800/50 dark:text-neutral dark:hover:text-primary-400"
+    aria-label="Scroll to top"
+    title="Scroll to top">
+    &uarr;
+  </a>
+</div>
+
+      </main><footer id="site-footer" class="py-10 print:hidden">
+  
+  
+    
+  
+  <div class="flex items-center justify-between">
+    
+    
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">
+          &copy;
+          2026
+          
+      </p>
+    
+
+    
+    
+      <p class="text-xs text-neutral-500 dark:text-neutral-400">
+        
+        
+        Powered by <a class="hover:underline hover:decoration-primary-400 hover:text-primary-500"
+          href="https://gohugo.io/" target="_blank" rel="noopener noreferrer">Hugo</a> &amp; <a class="hover:underline hover:decoration-primary-400 hover:text-primary-500"
+          href="https://blowfish.page/" target="_blank" rel="noopener noreferrer">Blowfish</a>
+      </p>
+    
+  </div>
+  
+  
+</footer>
+<div
+  id="search-wrapper"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search"
+  class="invisible fixed inset-0 flex h-screen w-screen cursor-default flex-col bg-neutral-500/50 p-4 backdrop-blur-sm dark:bg-neutral-900/50 sm:p-6 md:p-[10vh] lg:p-[12vh] z-500"
+  data-url="/">
+  <div
+    id="search-modal"
+    class="flex flex-col w-full max-w-3xl min-h-0 mx-auto border rounded-md shadow-lg top-20 border-neutral-200 bg-neutral dark:border-neutral-700 dark:bg-neutral-800">
+    <header class="relative z-10 flex items-center justify-between flex-none px-2">
+      <form class="flex items-center flex-auto min-w-0">
+        <div class="flex items-center justify-center w-8 h-8 text-neutral-400">
+          <span class="relative block icon"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="search" class="svg-inline--fa fa-search fa-w-16" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg>
+</span>
+        </div>
+        <input
+          type="search"
+          id="search-query"
+          aria-label="Search"
+          class="flex flex-auto h-12 mx-1 bg-transparent appearance-none focus:outline-dotted focus:outline-2 focus:outline-transparent"
+          placeholder="Search"
+          tabindex="0">
+      </form>
+      <button
+        id="close-search-button"
+        class="flex items-center justify-center w-8 h-8 text-neutral-700 hover:text-primary-600 dark:text-neutral dark:hover:text-primary-400"
+        title="Close (Esc)">
+        <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path fill="currentColor" d="M310.6 361.4c12.5 12.5 12.5 32.75 0 45.25C304.4 412.9 296.2 416 288 416s-16.38-3.125-22.62-9.375L160 301.3L54.63 406.6C48.38 412.9 40.19 416 32 416S15.63 412.9 9.375 406.6c-12.5-12.5-12.5-32.75 0-45.25l105.4-105.4L9.375 150.6c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L160 210.8l105.4-105.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-105.4 105.4L310.6 361.4z"/></svg>
+</span>
+      </button>
+    </header>
+    <section class="flex-auto px-2 overflow-auto">
+      <ul id="search-results">
+        
+      </ul>
+    </section>
+  </div>
+</div>
+
+    </div>
+    
+    
+  </body>
+  
+  
+</html>
