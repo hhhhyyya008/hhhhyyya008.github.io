@@ -13,7 +13,7 @@
 
 
 [[main]]
-  name = "标签"
+  name = "tags"
   pageRef = "tags"
   weight = 20
 
