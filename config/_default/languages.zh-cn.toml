@@ -1,8 +1,18 @@
 # config/_default/languages.zh-cn.toml
-title = "hhhhhyyyya008 Site"
+
+locale = "zh-cn"
+label = "简体中文"
+weight = 1
+title = "hhhhyyya008 Blogs"
+
+[params]
+  displayName = "简体中文"
+  isoCode = "zh-cn"
+  rtl = false
+  dateFormat = "2006-01-02"
+  description = "什么都可能有的小屋"
 
 [params.author]
-  name = "hhhhhyyyya008"
-  
-  headline = "一个很棒的网站"
-  bio = "这里是一些关于我的介绍"
+  name = "hhhhyyya008"
+  headline = "什么都可能有的小屋"
+  bio = "什么都可能有的小屋"
